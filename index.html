@@ -284,9 +284,28 @@ a{color:inherit}a:hover{color:#1D64A8}
 
 </div>
 <script>
-(function(){var f=document.getElementById('contact-form');if(f){var t=document.getElementById('topic'),l=document.getElementById('affiliation-label'),n={'Institute enquiry':'University or institute name','Company enquiry':'Company name','General enquiry':'Organisation'};var u=function(){l.textContent=n[t.value]||'Institute or company name'};t.addEventListener('change',u);f.addEventListener('reset',function(){setTimeout(u,0)})}if(!f||!window.fetch)return;var o=document.getElementById('contact-status'),b=f.querySelector('button');
-f.addEventListener('submit',function(e){e.preventDefault();b.disabled=true;o.textContent='Sending…';
-fetch(f.action,{method:'POST',body:new URLSearchParams(new FormData(f)),headers:{Accept:'application/json'}}).then(function(r){return r.json()}).then(function(d){if(!d.success)throw 0;f.reset();o.textContent='Thank you. Your message has been sent.'}).catch(function(){o.textContent='The message could not be sent. Please try again, or contact me on LinkedIn.'}).then(function(){b.disabled=false})})})();
+(function(){
+var f=document.getElementById('contact-form');if(!f||!window.fetch||!window.URLSearchParams)return;
+var t=document.getElementById('topic'),l=document.getElementById('affiliation-label'),b=f.querySelector('button'),o=document.getElementById('contact-status');
+var names={'Institute enquiry':'University or institute name','Company enquiry':'Company name','General enquiry':'Organisation'};
+function label(){l.textContent=names[t.value]||'Institute or company name'}
+t.addEventListener('change',label);
+/* confirmation, shown in place of the form */
+var d=document.createElement('div');d.id='contact-done';d.tabIndex=-1;d.setAttribute('role','status');
+d.style.cssText='display:none;flex:1.2 1 440px;min-width:0;box-sizing:border-box;flex-direction:column;align-items:flex-start;gap:18px;padding:36px;border:1px solid #7088AC;border-radius:2px;outline:none;scroll-margin-top:48px';
+d.innerHTML='<p style="margin:0;font-size:30px;line-height:1.2;font-weight:600">Message sent</p><p style="margin:0;font-size:20px;line-height:1.5;color:#B9C9E0">Thank you. Your message has been sent to me by email.</p><button type="button" style="min-height:48px;padding:0 24px;font:inherit;font-size:17px;font-weight:600;color:#F1F6FC;background:transparent;border:1px solid #7088AC;border-radius:2px;cursor:pointer">Send another message</button>';
+f.parentNode.insertBefore(d,f.nextSibling);
+/* problems, shown directly above the button */
+o.setAttribute('role','alert');o.style.cssText='display:none;margin:0;padding:14px 16px;font-size:18px;line-height:1.5;color:#14284B;background:#FFE3DC;border-radius:2px';
+f.insertBefore(o,b.parentNode);
+function busy(x){b.disabled=x;b.textContent=x?'Sending…':'Send message';b.style.opacity=x?.7:1}
+d.querySelector('button').addEventListener('click',function(){d.style.display='none';f.style.display='flex';document.getElementById('name').focus()});
+f.addEventListener('submit',function(e){e.preventDefault();o.style.display='none';busy(true);
+fetch(f.action,{method:'POST',body:new URLSearchParams(new FormData(f))}).then(function(r){return r.json()}).then(function(r){if(!r.success)throw 0;
+f.reset();label();f.style.display='none';d.style.display='flex';d.focus({preventScroll:true});d.scrollIntoView({block:'nearest'})
+}).catch(function(){o.textContent='The message could not be sent. Please try again, or contact me on LinkedIn.';o.style.display='block'}).then(function(){busy(false)})});
+})();
 </script>
+
 </body>
 </html>
